@@ -1,134 +1,105 @@
+# DeepWiki-Open (Fork)
 
-### ⚠️ Announcement: Shifting focus to AsyncReview
----
+> Forked from [AsyncFuncAI/deepwiki-open](https://github.com/AsyncFuncAI/deepwiki-open). This fork adds Anthropic Claude as a first-class provider and local repository analysis.
 
-**IMPORTANT UPDATE** DeepWiki-Open maintenance is ongoing, but primary active development is moving to **[AsyncReview](https://github.com/AsyncFuncAI/AsyncReview/)**. Thank you for the support on this project; please join me in the new repository for this year's primary effort.
-
----
----
-
-# DeepWiki-Open
-
-![DeepWiki Banner](screenshots/Deepwiki.png)
-
-**DeepWiki** is my own implementation attempt of DeepWiki, automatically creates beautiful, interactive wikis for any GitHub, GitLab, or BitBucket repository! Just enter a repo name, and DeepWiki will:
+Automatically creates beautiful, interactive wikis for any GitHub, GitLab, BitBucket repository, or **local folder**. Enter a repo name or local path, and DeepWiki will:
 
 1. Analyze the code structure
 2. Generate comprehensive documentation
 3. Create visual diagrams to explain how everything works
 4. Organize it all into an easy-to-navigate wiki
 
-[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/sheing)
-[![Tip in Crypto](https://tip.md/badge.svg)](https://tip.md/sng-asyncfunc)
-[![Twitter/X](https://img.shields.io/badge/Twitter-1DA1F2?style=for-the-badge&logo=twitter&logoColor=white)](https://x.com/sashimikun_void)
-[![Discord](https://img.shields.io/badge/Discord-7289DA?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/VQMBGR8u5v)
-
-[English](./README.md) | [简体中文](./README.zh.md) | [繁體中文](./README.zh-tw.md) | [日本語](./README.ja.md) | [Español](./README.es.md) | [한국어](./README.kr.md) | [Tiếng Việt](./README.vi.md) | [Português Brasileiro](./README.pt-br.md) | [Français](./README.fr.md) | [Русский](./README.ru.md)
-
 ## ✨ Features
 
 - **Instant Documentation**: Turn any GitHub, GitLab or BitBucket repo into a wiki in seconds
+- **Local Repository Support**: Analyze local folders directly — no need to push to GitHub first
 - **Private Repository Support**: Securely access private repositories with personal access tokens
 - **Smart Analysis**: AI-powered understanding of code structure and relationships
 - **Beautiful Diagrams**: Automatic Mermaid diagrams to visualize architecture and data flow
 - **Easy Navigation**: Simple, intuitive interface to explore the wiki
 - **Ask Feature**: Chat with your repository using RAG-powered AI to get accurate answers
 - **DeepResearch**: Multi-turn research process that thoroughly investigates complex topics
-- **Multiple Model Providers**: Support for Google Gemini, OpenAI, OpenRouter, and local Ollama models
-- **Flexible Embeddings**: Choose between OpenAI, Google AI, or local Ollama embeddings for optimal performance
+- **Multiple Model Providers**: Support for Anthropic Claude (default), Google Gemini, OpenAI, OpenRouter, Bedrock, Azure, DashScope, and local Ollama models
+- **Flexible Embeddings**: Choose between OpenAI, Google AI, Bedrock, or local Ollama embeddings
 
 ## 🚀 Quick Start (Super Easy!)
 
-### Option 1: Using Docker
+### Current Configuration (This Fork)
+
+This fork is configured to use:
+- **Generation**: Anthropic Claude (default: `claude-opus-4-5-20251101`) via `ANTHROPIC_API_KEY`
+- **Embeddings**: Local Ollama with `nomic-embed-text` (no API key needed)
+
+The `.env` file is pre-configured. No additional API keys are needed beyond `ANTHROPIC_API_KEY`.
+
+### Option 1: Manual Setup (Recommended)
+
+#### Step 1: Prerequisites
 
 ```bash
-# Clone the repository
-git clone https://github.com/AsyncFuncAI/deepwiki-open.git
-cd deepwiki-open
+# Ensure Ollama is running with the embedding model
+ollama serve                    # Start Ollama (skip if already running)
+ollama pull nomic-embed-text    # Download embedding model (one-time)
+```
 
-# Create a .env file with your API keys
-echo "GOOGLE_API_KEY=your_google_api_key" > .env
-echo "OPENAI_API_KEY=your_openai_api_key" >> .env
-# Optional: Use Google AI embeddings instead of OpenAI (recommended if using Google models)
-echo "DEEPWIKI_EMBEDDER_TYPE=google" >> .env
-# Optional: Add OpenRouter API key if you want to use OpenRouter models
-echo "OPENROUTER_API_KEY=your_openrouter_api_key" >> .env
-# Optional: Add Ollama host if not local. defaults to http://localhost:11434
-echo "OLLAMA_HOST=your_ollama_host" >> .env
-# Optional: Add Azure API key, endpoint and version if you want to use azure openai models
-echo "AZURE_OPENAI_API_KEY=your_azure_openai_api_key" >> .env
-echo "AZURE_OPENAI_ENDPOINT=your_azure_openai_endpoint" >> .env
-echo "AZURE_OPENAI_VERSION=your_azure_openai_version" >> .env
-# Run with Docker Compose
+#### Step 2: Verify `.env`
+
+The `.env` should contain at minimum:
+```
+ANTHROPIC_API_KEY=your_anthropic_api_key
+DEEPWIKI_EMBEDDER_TYPE=ollama
+```
+
+#### Step 3: Start the Backend
+
+```bash
+# Install Python dependencies (first time only)
+python3 -m pip install poetry==2.0.1 && poetry install -C api
+
+# Start the API server
+python3 -m api.main
+```
+
+#### Step 4: Start the Frontend
+
+```bash
+# Install JavaScript dependencies (first time only)
+npm install
+
+# Start the web app
+npm run dev
+```
+
+#### Step 5: Use DeepWiki!
+
+1. Open [http://localhost:3000](http://localhost:3000) in your browser
+2. Enter one of:
+   - A **local folder path** like `/Users/you/projects/my-repo` (no push to GitHub needed)
+   - A GitHub/GitLab/Bitbucket URL like `https://github.com/owner/repo`
+   - Shorthand like `owner/repo`
+3. For private remote repositories, click "+ Add access tokens" and enter your personal access token
+4. Click "Generate Wiki"
+
+### Option 2: Using Docker
+
+```bash
 docker-compose up
 ```
 
 For detailed instructions on using DeepWiki with Ollama and Docker, see [Ollama Instructions](Ollama-instruction.md).
 
-> 💡 **Where to get these keys:**
-> - Get a Google API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-> - Get an OpenAI API key from [OpenAI Platform](https://platform.openai.com/api-keys)
-> - Get Azure OpenAI credentials from [Azure Portal](https://portal.azure.com/) - create an Azure OpenAI resource and get the API key, endpoint, and API version
-
-### Option 2: Manual Setup (Recommended)
-
-#### Step 1: Set Up Your API Keys
-
-Create a `.env` file in the project root with these keys:
-
-```
-GOOGLE_API_KEY=your_google_api_key
-OPENAI_API_KEY=your_openai_api_key
-# Optional: Use Google AI embeddings (recommended if using Google models)
-DEEPWIKI_EMBEDDER_TYPE=google
-# Optional: Add this if you want to use OpenRouter models
-OPENROUTER_API_KEY=your_openrouter_api_key
-# Optional: Add this if you want to use Azure OpenAI models
-AZURE_OPENAI_API_KEY=your_azure_openai_api_key
-AZURE_OPENAI_ENDPOINT=your_azure_openai_endpoint
-AZURE_OPENAI_VERSION=your_azure_openai_version
-# Optional: Add Ollama host if not local. default: http://localhost:11434
-OLLAMA_HOST=your_ollama_host
-```
-
-#### Step 2: Start the Backend
-
-```bash
-# Install Python dependencies
-python -m pip install poetry==2.0.1 && poetry install -C api
-
-# Start the API server
-python -m api.main
-```
-
-#### Step 3: Start the Frontend
-
-```bash
-# Install JavaScript dependencies
-npm install
-# or
-yarn install
-
-# Start the web app
-npm run dev
-# or
-yarn dev
-```
-
-#### Step 4: Use DeepWiki!
-
-1. Open [http://localhost:3000](http://localhost:3000) in your browser
-2. Enter a GitHub, GitLab, or Bitbucket repository (like `https://github.com/openai/codex`, `https://github.com/microsoft/autogen`, `https://gitlab.com/gitlab-org/gitlab`, or `https://bitbucket.org/redradish/atlassian_app_versions`)
-3. For private repositories, click "+ Add access tokens" and enter your GitHub or GitLab personal access token
-4. Click "Generate Wiki" and watch the magic happen!
+> **Where to get API keys (if switching providers):**
+> - Anthropic: [Anthropic Console](https://console.anthropic.com/)
+> - Google: [Google AI Studio](https://makersuite.google.com/app/apikey)
+> - OpenAI: [OpenAI Platform](https://platform.openai.com/api-keys)
 
 ## 🔍 How It Works
 
 DeepWiki uses AI to:
 
-1. Clone and analyze the GitHub, GitLab, or Bitbucket repository (including private repos with token authentication)
-2. Create embeddings of the code for smart retrieval
-3. Generate documentation with context-aware AI (using Google Gemini, OpenAI, OpenRouter, Azure OpenAI, or local Ollama models)
+1. Read a local folder or clone a GitHub/GitLab/Bitbucket repository (including private repos with token authentication)
+2. Create embeddings of the code for smart retrieval (via Ollama, OpenAI, Google, or Bedrock)
+3. Generate documentation with context-aware AI (default: Anthropic Claude; also supports Google Gemini, OpenAI, OpenRouter, Bedrock, Azure, DashScope, or local Ollama)
 4. Create visual diagrams to explain code relationships
 5. Organize everything into a structured wiki
 6. Enable intelligent Q&A with the repository through the Ask feature
@@ -136,21 +107,26 @@ DeepWiki uses AI to:
 
 ```mermaid
 graph TD
-    A[User inputs GitHub/GitLab/Bitbucket repo] --> AA{Private repo?}
-    AA -->|Yes| AB[Add access token]
-    AA -->|No| B[Clone Repository]
-    AB --> B
+    A[User inputs repo URL or local path] --> AA{Local path?}
+    AA -->|Yes| B2[Read Local Folder]
+    AA -->|No| AB{Private repo?}
+    AB -->|Yes| AC[Add access token]
+    AB -->|No| B[Clone Repository]
+    AC --> B
     B --> C[Analyze Code Structure]
+    B2 --> C
     C --> D[Create Code Embeddings]
 
     D --> M{Select Model Provider}
+    M -->|Anthropic Claude| E0[Generate with Claude]
     M -->|Google Gemini| E1[Generate with Gemini]
     M -->|OpenAI| E2[Generate with OpenAI]
     M -->|OpenRouter| E3[Generate with OpenRouter]
     M -->|Local Ollama| E4[Generate with Ollama]
-    M -->|Azure| E5[Generate with Azure]
+    M -->|Bedrock/Azure| E5[Generate with Bedrock/Azure]
 
-    E1 --> E[Generate Documentation]
+    E0 --> E[Generate Documentation]
+    E1 --> E
     E2 --> E
     E3 --> E
     E4 --> E
@@ -167,8 +143,8 @@ graph TD
     classDef decision stroke-width:2px;
 
     class A,D data;
-    class AA,M decision;
-    class B,C,E,F,G,AB,E1,E2,E3,E4,E5 process;
+    class AA,AB,M decision;
+    class B,B2,C,E,F,G,AC,E0,E1,E2,E3,E4,E5 process;
     class H result;
 ```
 
@@ -178,9 +154,11 @@ graph TD
 deepwiki/
 ├── api/                  # Backend API server
 │   ├── main.py           # API entry point
-│   ├── api.py            # FastAPI implementation
+│   ├── api.py            # FastAPI implementation (includes /local_repo/structure endpoint)
+│   ├── anthropic_client.py # Anthropic Claude integration
 │   ├── rag.py            # Retrieval Augmented Generation
 │   ├── data_pipeline.py  # Data processing utilities
+│   ├── config/           # Provider and embedder configuration (generator.json, embedder.json, repo.json)
 │   ├── pyproject.toml     # Python dependencies (Poetry)
 │   └── poetry.lock        # Locked Python dependency versions
 │
@@ -201,24 +179,28 @@ DeepWiki now implements a flexible provider-based model selection system support
 
 ### Supported Providers and Models
 
-- **Google**: Default `gemini-2.5-flash`, also supports `gemini-2.5-flash-lite`, `gemini-2.5-pro`, etc.
-- **OpenAI**: Default `gpt-5-nano`, also supports `gpt-5`, `4o`, etc.
-- **OpenRouter**: Access to multiple models via a unified API, including Claude, Llama, Mistral, etc.
-- **Azure OpenAI**: Default `gpt-4o`, also supports `o4-mini`, etc.
-- **Ollama**: Support for locally running open-source models like `llama3`
+- **Anthropic** (default): Default `claude-opus-4-5-20251101`, also supports `claude-sonnet-4-20250514`, `claude-3-5-sonnet-20241022`, `claude-3-5-haiku-20241022`
+- **Google**: Default `gemini-2.5-flash`, also supports `gemini-2.5-flash-lite`, `gemini-2.5-pro`
+- **OpenAI**: Default `gpt-5-nano`, also supports `gpt-5`, `gpt-4o`, `o3`, `o4-mini`
+- **OpenRouter**: Access to multiple models via a unified API, including Claude, GPT, DeepSeek
+- **Bedrock**: Default `anthropic.claude-3-sonnet-20240229-v1:0`, also supports Titan, Cohere, AI21
+- **Azure OpenAI**: Default `gpt-4o`, also supports `gpt-4`, `gpt-35-turbo`
+- **DashScope**: Default `qwen-plus`, also supports `qwen-turbo`, `deepseek-r1`
+- **Ollama**: Support for locally running open-source models like `qwen3:1.7b`, `llama3:8b`
 
 ### Environment Variables
 
 Each provider requires its corresponding API key environment variables:
 
 ```
-# API Keys
+# API Keys (only set keys for providers you use)
+ANTHROPIC_API_KEY=your_anthropic_api_key  # Required for Anthropic Claude models (default provider)
 GOOGLE_API_KEY=your_google_api_key        # Required for Google Gemini models
 OPENAI_API_KEY=your_openai_api_key        # Required for OpenAI models
 OPENROUTER_API_KEY=your_openrouter_api_key # Required for OpenRouter models
-AZURE_OPENAI_API_KEY=your_azure_openai_api_key  #Required for Azure OpenAI models
-AZURE_OPENAI_ENDPOINT=your_azure_openai_endpoint  #Required for Azure OpenAI models
-AZURE_OPENAI_VERSION=your_azure_openai_version  #Required for Azure OpenAI models
+AZURE_OPENAI_API_KEY=your_azure_openai_api_key  # Required for Azure OpenAI models
+AZURE_OPENAI_ENDPOINT=your_azure_openai_endpoint  # Required for Azure OpenAI models
+AZURE_OPENAI_VERSION=your_azure_openai_version  # Required for Azure OpenAI models
 
 # OpenAI API Base URL Configuration
 OPENAI_BASE_URL=https://custom-api-endpoint.com/v1  # Optional, for custom OpenAI API endpoints
@@ -235,8 +217,8 @@ DEEPWIKI_CONFIG_DIR=/path/to/custom/config/dir  # Optional, for custom config fi
 DeepWiki uses JSON configuration files to manage various aspects of the system:
 
 1. **`generator.json`**: Configuration for text generation models
-   - Defines available model providers (Google, OpenAI, OpenRouter, Azure, Ollama)
-   - Specifies default and available models for each provider
+   - Defines available model providers (Anthropic, Google, OpenAI, OpenRouter, Bedrock, Azure, DashScope, Ollama)
+   - Sets the default provider (currently `anthropic`) and default models for each provider
    - Contains model-specific parameters like temperature and top_p
 
 2. **`embedder.json`**: Configuration for embedding models and text processing
@@ -409,31 +391,33 @@ docker-compose up
 
 | Variable             | Description                                                  | Required | Note                                                                                                     |
 |----------------------|--------------------------------------------------------------|----------|----------------------------------------------------------------------------------------------------------|
-| `GOOGLE_API_KEY`     | Google Gemini API key for AI generation and embeddings      | No | Required for Google Gemini models and Google AI embeddings                                               
-| `OPENAI_API_KEY`     | OpenAI API key for embeddings and models                     | Conditional | Required if using OpenAI embeddings or models                                                            |
+| `ANTHROPIC_API_KEY`  | Anthropic API key for Claude models                          | **Yes** (default provider) | Required when using Anthropic as the generation provider (current default)                     |
+| `GOOGLE_API_KEY`     | Google Gemini API key for AI generation and embeddings       | No | Required for Google Gemini models and Google AI embeddings                                               |
+| `OPENAI_API_KEY`     | OpenAI API key for embeddings and models                     | No | Required if using OpenAI embeddings or models                                                            |
 | `OPENROUTER_API_KEY` | OpenRouter API key for alternative models                    | No | Required only if you want to use OpenRouter models                                                       |
-| `AWS_ACCESS_KEY_ID`  | AWS access key ID for Bedrock                                 | No | Required for Bedrock if not using instance/role-based credentials                                        |
-| `AWS_SECRET_ACCESS_KEY` | AWS secret access key for Bedrock                          | No | Required for Bedrock if not using instance/role-based credentials                                        |
-| `AWS_SESSION_TOKEN`  | AWS session token for Bedrock (STS)                            | No | Required when using temporary credentials                                                                |
-| `AWS_REGION`         | AWS region for Bedrock (default: `us-east-1`)                  | No | Used by Bedrock client                                                                                   |
-| `AWS_ROLE_ARN`       | AWS role ARN to assume for Bedrock                             | No | If set, the Bedrock client will call STS AssumeRole                                                     |
-| `AZURE_OPENAI_API_KEY` | Azure OpenAI API key                    | No | Required only if you want to use Azure OpenAI models                                                       |
-| `AZURE_OPENAI_ENDPOINT` | Azure OpenAI endpoint                    | No | Required only if you want to use Azure OpenAI models                                                       |
-| `AZURE_OPENAI_VERSION` | Azure OpenAI version                     | No | Required only if you want to use Azure OpenAI models                                                       |
+| `AWS_ACCESS_KEY_ID`  | AWS access key ID for Bedrock                                | No | Required for Bedrock if not using instance/role-based credentials                                        |
+| `AWS_SECRET_ACCESS_KEY` | AWS secret access key for Bedrock                         | No | Required for Bedrock if not using instance/role-based credentials                                        |
+| `AWS_SESSION_TOKEN`  | AWS session token for Bedrock (STS)                          | No | Required when using temporary credentials                                                                |
+| `AWS_REGION`         | AWS region for Bedrock (default: `us-east-1`)                | No | Used by Bedrock client                                                                                   |
+| `AWS_ROLE_ARN`       | AWS role ARN to assume for Bedrock                           | No | If set, the Bedrock client will call STS AssumeRole                                                      |
+| `AZURE_OPENAI_API_KEY` | Azure OpenAI API key                                       | No | Required only if you want to use Azure OpenAI models                                                     |
+| `AZURE_OPENAI_ENDPOINT` | Azure OpenAI endpoint                                     | No | Required only if you want to use Azure OpenAI models                                                     |
+| `AZURE_OPENAI_VERSION` | Azure OpenAI version                                       | No | Required only if you want to use Azure OpenAI models                                                     |
 | `OLLAMA_HOST`        | Ollama Host (default: http://localhost:11434)                | No | Required only if you want to use external Ollama server                                                  |
-| `DEEPWIKI_EMBEDDER_TYPE` | Embedder type: `openai`, `google`, `ollama`, or `bedrock` (default: `openai`) | No | Controls which embedding provider to use                                                              |
+| `DEEPWIKI_EMBEDDER_TYPE` | Embedder type: `openai`, `google`, `ollama`, or `bedrock` (default: `ollama` in this fork) | No | Controls which embedding provider to use                                                     |
 | `PORT`               | Port for the API server (default: 8001)                      | No | If you host API and frontend on the same machine, make sure change port of `SERVER_BASE_URL` accordingly |
-| `SERVER_BASE_URL`    | Base URL for the API server (default: http://localhost:8001) | No |
-| `DEEPWIKI_AUTH_MODE` | Set to `true` or `1` to enable authorization mode. | No | Defaults to `false`. If enabled, `DEEPWIKI_AUTH_CODE` is required. |
-| `DEEPWIKI_AUTH_CODE` | The secret code required for wiki generation when `DEEPWIKI_AUTH_MODE` is enabled. | No | Only used if `DEEPWIKI_AUTH_MODE` is `true` or `1`. |
+| `SERVER_BASE_URL`    | Base URL for the API server (default: http://localhost:8001) | No |                                                                                                          |
+| `DEEPWIKI_AUTH_MODE` | Set to `true` or `1` to enable authorization mode            | No | Defaults to `false`. If enabled, `DEEPWIKI_AUTH_CODE` is required.                                       |
+| `DEEPWIKI_AUTH_CODE` | The secret code required for wiki generation when auth mode is enabled | No | Only used if `DEEPWIKI_AUTH_MODE` is `true` or `1`.                                             |
 
-**API Key Requirements:**
-- If using `DEEPWIKI_EMBEDDER_TYPE=openai` (default): `OPENAI_API_KEY` is required
-- If using `DEEPWIKI_EMBEDDER_TYPE=google`: `GOOGLE_API_KEY` is required  
-- If using `DEEPWIKI_EMBEDDER_TYPE=ollama`: No API key required (local processing)
+**API Key Requirements (this fork's defaults):**
+- **Generation**: `ANTHROPIC_API_KEY` is required (default provider is Anthropic Claude)
+- **Embeddings with `DEEPWIKI_EMBEDDER_TYPE=ollama`** (current default): No API key required, but Ollama must be running locally with `nomic-embed-text` model
+- If using `DEEPWIKI_EMBEDDER_TYPE=openai`: `OPENAI_API_KEY` is required
+- If using `DEEPWIKI_EMBEDDER_TYPE=google`: `GOOGLE_API_KEY` is required
 - If using `DEEPWIKI_EMBEDDER_TYPE=bedrock`: AWS credentials (or role-based credentials) are required
 
-Other API keys are only required when configuring and using models from the corresponding providers.
+Other API keys are only required when configuring and using models from the corresponding providers. Change the default provider in `api/config/generator.json`.
 
 ## Authorization Mode
 

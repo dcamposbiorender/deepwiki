@@ -115,7 +115,7 @@ class WikiExportRequest(BaseModel):
     """
     repo_url: str = Field(..., description="URL of the repository")
     pages: List[WikiPage] = Field(..., description="List of wiki pages to export")
-    format: Literal["markdown", "json"] = Field(..., description="Export format (markdown or json)")
+    format: Literal["markdown", "json", "html"] = Field(..., description="Export format (markdown, json, or html)")
 
 # --- Model Configuration Models ---
 class Model(BaseModel):
@@ -250,6 +250,11 @@ async def export_wiki(request: WikiExportRequest):
             content = generate_markdown_export(request.repo_url, request.pages)
             filename = f"{repo_name}_wiki_{timestamp}.md"
             media_type = "text/markdown"
+        elif request.format == "html":
+            # Generate self-contained HTML
+            content = generate_html_export(request.repo_url, request.pages)
+            filename = f"{repo_name}_wiki_{timestamp}.html"
+            media_type = "text/html"
         else:  # JSON format
             # Generate JSON content
             content = generate_json_export(request.repo_url, request.pages)
@@ -389,6 +394,219 @@ def generate_json_export(repo_url: str, pages: List[WikiPage]) -> str:
 
     # Convert to JSON string with pretty formatting
     return json.dumps(export_data, indent=2)
+
+def generate_html_export(repo_url: str, pages: List[WikiPage]) -> str:
+    """
+    Generate self-contained HTML export of wiki pages with embedded CSS and Mermaid support.
+
+    Args:
+        repo_url: The repository URL
+        pages: List of wiki pages
+
+    Returns:
+        HTML content as string
+    """
+    import markdown
+
+    # Generate table of contents
+    toc_items = ""
+    for page in pages:
+        toc_items += f'<li><a href="#{page.id}">{page.title}</a></li>\n'
+
+    # Generate page content
+    pages_html = ""
+    for page in pages:
+        # Convert markdown to HTML
+        md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc'])
+        content_html = md.convert(page.content)
+
+        # Related pages
+        related_html = ""
+        if page.relatedPages and len(page.relatedPages) > 0:
+            related_links = []
+            for related_id in page.relatedPages:
+                related_page = next((p for p in pages if p.id == related_id), None)
+                if related_page:
+                    related_links.append(f'<a href="#{related_id}">{related_page.title}</a>')
+            if related_links:
+                related_html = f'<div class="related-pages"><strong>Related:</strong> {", ".join(related_links)}</div>'
+
+        pages_html += f'''
+        <article id="{page.id}" class="wiki-page">
+            <h2>{page.title}</h2>
+            {related_html}
+            <div class="content">{content_html}</div>
+        </article>
+        '''
+
+    html = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wiki: {repo_url}</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {{
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent: #58a6ff;
+            --border: #30363d;
+            --code-bg: #1f2428;
+        }}
+        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }}
+        .container {{
+            display: flex;
+            min-height: 100vh;
+        }}
+        .sidebar {{
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }}
+        .sidebar h1 {{
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+            word-break: break-word;
+        }}
+        .sidebar .meta {{
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }}
+        .sidebar ul {{
+            list-style: none;
+        }}
+        .sidebar li {{
+            margin: 8px 0;
+        }}
+        .sidebar a {{
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }}
+        .sidebar a:hover {{
+            color: var(--accent);
+        }}
+        .main {{
+            flex: 1;
+            margin-left: 280px;
+            padding: 40px;
+            max-width: 900px;
+        }}
+        .wiki-page {{
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }}
+        .wiki-page h2 {{
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }}
+        .wiki-page h3 {{ font-size: 1.4rem; margin: 24px 0 12px; color: var(--text-primary); }}
+        .wiki-page h4 {{ font-size: 1.1rem; margin: 20px 0 10px; color: var(--text-primary); }}
+        .wiki-page p {{ margin: 12px 0; color: var(--text-secondary); }}
+        .wiki-page ul, .wiki-page ol {{ margin: 12px 0 12px 24px; color: var(--text-secondary); }}
+        .wiki-page li {{ margin: 6px 0; }}
+        .wiki-page a {{ color: var(--accent); text-decoration: none; }}
+        .wiki-page a:hover {{ text-decoration: underline; }}
+        .related-pages {{
+            background: var(--bg-secondary);
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }}
+        pre {{
+            background: var(--code-bg);
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }}
+        code {{
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.9rem;
+        }}
+        :not(pre) > code {{
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }}
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }}
+        th, td {{
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            text-align: left;
+        }}
+        th {{
+            background: var(--bg-secondary);
+            font-weight: 600;
+        }}
+        .mermaid {{
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 16px 0;
+        }}
+        @media (max-width: 768px) {{
+            .sidebar {{ display: none; }}
+            .main {{ margin-left: 0; padding: 20px; }}
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+            <h1>{repo_url.split('/')[-1] if '/' in repo_url else repo_url}</h1>
+            <p class="meta">Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}</p>
+            <ul>
+                {toc_items}
+            </ul>
+        </nav>
+        <main class="main">
+            {pages_html}
+        </main>
+    </div>
+    <script>
+        mermaid.initialize({{ startOnLoad: true, theme: 'dark' }});
+        // Convert mermaid code blocks
+        document.querySelectorAll('pre code.language-mermaid, pre code').forEach(block => {{
+            if (block.textContent.trim().startsWith('graph') ||
+                block.textContent.trim().startsWith('sequenceDiagram') ||
+                block.textContent.trim().startsWith('classDiagram') ||
+                block.textContent.trim().startsWith('flowchart')) {{
+                const div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = block.textContent;
+                block.parentElement.replaceWith(div);
+            }}
+        }});
+    </script>
+</body>
+</html>'''
+
+    return html
 
 # Import the simplified chat implementation
 from api.simple_chat import chat_completions_stream

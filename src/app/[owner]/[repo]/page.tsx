@@ -1495,7 +1495,7 @@ IMPORTANT:
   }, [owner, repo, determineWikiStructure, currentToken, effectiveRepoInfo, requestInProgress, messages.loading]);
 
   // Function to export wiki content
-  const exportWiki = useCallback(async (format: 'markdown' | 'json') => {
+  const exportWiki = useCallback(async (format: 'markdown' | 'json' | 'html') => {
     if (!wikiStructure || Object.keys(generatedPages).length === 0) {
       setExportError('No wiki content to export');
       return;
@@ -1540,7 +1540,7 @@ IMPORTANT:
 
       // Get the filename from the Content-Disposition header if available
       const contentDisposition = response.headers.get('Content-Disposition');
-      let filename = `${effectiveRepoInfo.repo}_wiki.${format === 'markdown' ? 'md' : 'json'}`;
+      let filename = `${effectiveRepoInfo.repo}_wiki.${format === 'markdown' ? 'md' : format === 'html' ? 'html' : 'json'}`;
 
       if (contentDisposition) {
         const filenameMatch = contentDisposition.match(/filename=(.+)/);
@@ -2120,6 +2120,14 @@ IMPORTANT:
                     >
                       <FaFileExport className="mr-2" />
                       {messages.repoPage?.exportAsJson || 'Export as JSON'}
+                    </button>
+                    <button
+                      onClick={() => exportWiki('html')}
+                      disabled={isExporting}
+                      className="btn-japanese flex items-center text-xs px-3 py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <FaDownload className="mr-2" />
+                      {messages.repoPage?.exportAsHtml || 'Export as HTML'}
                     </button>
                   </div>
                   {exportError && (

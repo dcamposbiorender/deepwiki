@@ -1,6 +1,29 @@
 {
-  "default_provider": "google",
+  "default_provider": "anthropic",
   "providers": {
+    "anthropic": {
+      "client_class": "AnthropicClient",
+      "default_model": "claude-opus-4-5-20251101",
+      "supportsCustomModel": true,
+      "models": {
+        "claude-opus-4-5-20251101": {
+          "temperature": 1.0,
+          "top_p": 0.9
+        },
+        "claude-sonnet-4-20250514": {
+          "temperature": 1.0,
+          "top_p": 0.9
+        },
+        "claude-3-5-sonnet-20241022": {
+          "temperature": 1.0,
+          "top_p": 0.9
+        },
+        "claude-3-5-haiku-20241022": {
+          "temperature": 1.0,
+          "top_p": 0.9
+        }
+      }
+    },
     "dashscope": {
       "default_model": "qwen-plus",
       "supportsCustomModel": true,

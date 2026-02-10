@@ -55,6 +55,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -67,3 +68,10 @@ next-env.d.ts
 
 # ignore adding self-signed certs
 certs/
+
+# virtual environments
+venv/
+.venv/
+
+# memory/AI context
+memory/
